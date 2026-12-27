@@ -316,6 +316,29 @@
   }
   window.addEventListener("hashchange", route);
 
+
+  /* ---------- ليلي / نهاري ---------- */
+  (function themeToggle() {
+    const btn = $("#theme-toggle");
+    if (!btn) return;
+    const ico = btn.querySelector(".tt-ico");
+    const lab = btn.querySelector(".tt-label");
+    const sync = () => {
+      const light = document.documentElement.getAttribute("data-theme") === "light";
+      ico.textContent = light ? "☾" : "☀";
+      lab.textContent = light ? "ليلي" : "نهاري";
+      btn.setAttribute("aria-pressed", light ? "true" : "false");
+    };
+    sync();
+    btn.addEventListener("click", () => {
+      const light = document.documentElement.getAttribute("data-theme") === "light";
+      if (light) document.documentElement.removeAttribute("data-theme");
+      else document.documentElement.setAttribute("data-theme", "light");
+      try { localStorage.setItem("banna-theme", light ? "dark" : "light"); } catch (e) {}
+      sync();
+    });
+  })();
+
   /* ---------- الإقلاع ---------- */
   Promise.all([
     fetch("data/surahs.json").then((r) => r.json()),
