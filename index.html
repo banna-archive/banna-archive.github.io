@@ -6,7 +6,7 @@
 <title>الشيخ محمود علي البنا — الصفحة التعريفية والمكتبة الصوتية</title>
 <meta name="description" content="الصفحة التعريفية للشيخ محمود علي البنا (١٩٢٦–١٩٨٥): المصحف المرتل والمجود كاملًا، تسجيلات نادرة، سيرة موثقة، المساجد التي قرأ فيها، القراءات، وصور بمصادرها.">
 <link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/style.css?v=12">
+<link rel="stylesheet" href="assets/css/style.css?v=13">
 <script>
 (function(){try{var t=localStorage.getItem("banna-theme");if(t==="light")document.documentElement.setAttribute("data-theme","light");var s=localStorage.getItem("banna-scale");if(s&&/^[1-4]$/.test(s))document.documentElement.setAttribute("data-scale",s);}catch(e){}})();
 </script>
@@ -302,42 +302,48 @@
       </figure>
 
 <div class="mosque-list">
-        <article class="mosque">
+        <a class="mosque mosque-link" href="#mosque/ain-alhayah">
           <span class="m-year">أواخر الأربعينيات</span>
           <h3>مسجد عين الحياة</h3>
           <p class="m-place">حي حدائق القبة، القاهرة</p>
           <p>أول المساجد الكبرى التي اختير للقراءة فيها بعد استقراره بالقاهرة <span class="ref">(١، ٣، ٥)</span>.</p>
-        </article>
-        <article class="mosque">
+        <span class="m-more">تفاصيل الجامع ←</span>
+        </a>
+        <a class="mosque mosque-link" href="#mosque/rifai">
           <span class="m-year">الخمسينيات</span>
           <h3>مسجد الإمام الرفاعي</h3>
           <p class="m-place">القاهرة</p>
           <p>انتقل إليه في الخمسينيات، وهو من مساجد القاهرة الكبرى التي كانت تُخصص لقارئ معتمد <span class="ref">(١، ٣)</span>.</p>
-        </article>
-        <article class="mosque">
+        <span class="m-more">تفاصيل الجامع ←</span>
+        </a>
+        <a class="mosque mosque-link" href="#mosque/ahmadi">
           <span class="m-year">١٩٥٨ – ١٩٥٩</span>
           <h3>الجامع الأحمدي</h3>
           <p class="m-place">طنطا، الغربية</p>
           <p>قرأ فيه قرآن الجمعة أكثر من عشرين عامًا، وتذكر مصادر أنه بقي فيه ٢٣ عامًا بين ١٩٥٨ و١٩٨١، وأن جماهيريته تسبّبت في توسعة المسجد وساحته <span class="ref">(١، ٢، ٣، ٨)</span>.</p>
-        </article>
-        <article class="mosque">
+        <span class="m-more">تفاصيل الجامع ←</span>
+        </a>
+        <a class="mosque mosque-link" href="#mosque/badawi">
           <span class="m-year">الفترة نفسها</span>
           <h3>مسجد السيد أحمد البدوي</h3>
           <p class="m-place">طنطا، الغربية</p>
           <p>ارتبط به منذ سنوات المعهد، ويروي نجله أنه ظل يقرأ فيه ٢٥ عامًا، وأن دعاء والدته وهو طفل أن يجعله خادمًا لهذا المكان تحقق <span class="ref">(٤، ٦، ٨)</span>.</p>
-        </article>
-        <article class="mosque">
+        <span class="m-more">تفاصيل الجامع ←</span>
+        </a>
+        <a class="mosque mosque-link" href="#mosque/hussein">
           <span class="m-year">١٩٨٠ – ١٩٨٥</span>
           <h3>مسجد الإمام الحسين</h3>
           <p class="m-place">القاهرة</p>
           <p>اعتُمد قارئًا له عام ١٩٨٠، وظل به حتى وفاته، وكان يوميًا يلتقي الشيخ الشعراوي في منزله المواجه للمسجد <span class="ref">(١، ٢، ٣، ٥، ٦)</span>.</p>
-        </article>
-        <article class="mosque">
+        <span class="m-more">تفاصيل الجامع ←</span>
+        </a>
+        <a class="mosque mosque-link" href="#mosque/nafisa">
           <span class="m-year">آخر قرآن فجر</span>
           <h3>مسجد السيدة نفيسة</h3>
           <p class="m-place">القاهرة</p>
           <p>يذكر تقرير ماسبيرو أن آخر قرآن فجر قرأه كان في مسجد السيدة نفيسة، وأن آخر آية قرأها: «تَوَفَّنِي مُسْلِمًا وَأَلْحِقْنِي بِالصَّالِحِينَ» <span class="ref">(٨)</span>.</p>
-        </article>
+        <span class="m-more">تفاصيل الجامع ←</span>
+        </a>
       </div>
 
       <div class="note-card">
@@ -348,6 +354,14 @@
   </section>
 
   <!-- ============ المكتبة الصوتية ============ -->
+  <section class="route" id="route-mosque" hidden>
+    <div class="wrap">
+      <a class="back-link" href="#mosques" data-link>→ رجوع إلى المساجد</a>
+      <div id="mosque-detail"></div>
+      <a class="back-link back-link--bottom" href="#mosques" data-link>→ رجوع إلى المساجد</a>
+    </div>
+  </section>
+
   <section class="route" id="route-library" hidden>
     <div class="wrap">
       <p class="kicker">القسم الثالث</p>
@@ -717,6 +731,6 @@
   <audio id="audio" preload="metadata"></audio>
 </div>
 
-<script src="assets/js/app.js?v=11"></script>
+<script src="assets/js/app.js?v=12"></script>
 </body>
 </html>
