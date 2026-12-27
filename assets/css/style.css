@@ -664,3 +664,11 @@ html[data-theme="light"] .link-out{color:#6f5416}
 html[data-theme="light"] .src-list li,html[data-theme="light"] .src-list b{color:#241c12}
 html[data-theme="light"] .src-list a{color:#6f5416}
 html[data-theme="light"] .tl-body p,html[data-theme="light"] .tl-year{color:#241c12}
+
+/* زرار الوضع في الهيدر (كل الصفحات) */
+.site-head{position:sticky}
+.theme-toggle--head{
+  position:static;flex:0 0 auto;order:-1;margin-inline-start:0;
+  padding:6px 11px;font-size:12px
+}
+@media (max-width:620px){.theme-toggle--head{padding:5px 9px;font-size:11.5px}}
