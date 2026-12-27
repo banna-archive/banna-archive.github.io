@@ -573,3 +573,53 @@ body{
 .paper-sec .section-figure{border-color:rgba(36,28,18,.15)}
 .paper-sec .section-figure figcaption{color:#6b5b3e}
 @media (max-width:520px){.section-figure{max-width:100%}}
+
+/* ===== زرار ليلي / نهاري ===== */
+.theme-toggle{
+  position:absolute;top:14px;inset-inline-start:16px;z-index:6;
+  display:inline-flex;align-items:center;gap:7px;
+  padding:7px 13px;border-radius:999px;cursor:pointer;
+  font-family:inherit;font-size:12.5px;font-weight:600;
+  color:var(--gold-2);background:rgba(8,18,15,.55);
+  border:1px solid rgba(200,169,94,.45);backdrop-filter:blur(6px);
+  transition:background .2s,color .2s,border-color .2s
+}
+.theme-toggle:hover{background:rgba(200,169,94,.18);border-color:rgba(200,169,94,.8)}
+.theme-toggle .tt-ico{font-size:14px;line-height:1}
+
+/* ===== الوضع النهاري ===== */
+html[data-theme="light"]{
+  --bg:#f7f2e6;--bg2:#efe7d6;--card:#fffdf7;--card2:#fffdf8;
+  --gold:#8a6a1f;--gold-2:#6f5416;
+  --ink:#241c12;--muted:#5f5544;
+  --line:rgba(138,106,31,.28);--line-soft:rgba(36,28,18,.10);
+  --shadow:0 18px 40px -24px rgba(60,45,15,.35)
+}
+html[data-theme="light"] body{
+  background:
+    radial-gradient(1100px 600px at 80% -10%,rgba(200,169,94,.20),transparent 60%),
+    radial-gradient(900px 500px at 0% 0%,rgba(31,92,74,.10),transparent 55%),
+    var(--bg);
+  color:var(--ink)
+}
+html[data-theme="light"] .site-header,
+html[data-theme="light"] header.site-header{background:rgba(247,242,230,.92);border-bottom-color:var(--line)}
+html[data-theme="light"] .nav a:hover{background:rgba(36,28,18,.06);color:var(--ink)}
+html[data-theme="light"] .nav a.is-active{color:#fffdf7}
+html[data-theme="light"] .card,
+html[data-theme="light"] .note-card,
+html[data-theme="light"] .quote-band,
+html[data-theme="light"] .track,
+html[data-theme="light"] .s-card,
+html[data-theme="light"] .g-card,
+html[data-theme="light"] .section-figure,
+html[data-theme="light"] .lib-tools input,
+html[data-theme="light"] .chip{background:var(--card);color:var(--ink)}
+html[data-theme="light"] .chip.is-on,
+html[data-theme="light"] .icon-btn:hover,
+html[data-theme="light"] .t-play:hover,
+html[data-theme="light"] .p-dl:hover{color:#fffdf7}
+html[data-theme="light"] .lib-tools{background:linear-gradient(var(--bg) 62%,rgba(247,242,230,.7))}
+html[data-theme="light"] .player{background:rgba(255,253,247,.96);border-top-color:var(--line)}
+html[data-theme="light"] .player .p-title,html[data-theme="light"] .player .p-sub{color:var(--ink)}
+html[data-theme="light"] .theme-toggle{background:rgba(255,253,247,.8);color:#6f5416;border-color:rgba(138,106,31,.45)}
