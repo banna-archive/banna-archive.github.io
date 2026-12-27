@@ -6,9 +6,9 @@
 <title>الشيخ محمود علي البنا — الصفحة التعريفية والمكتبة الصوتية</title>
 <meta name="description" content="الصفحة التعريفية للشيخ محمود علي البنا (١٩٢٦–١٩٨٥): المصحف المرتل والمجود كاملًا، تسجيلات نادرة، سيرة موثقة، المساجد التي قرأ فيها، القراءات، وصور بمصادرها.">
 <link rel="stylesheet" href="assets/css/fonts.css">
-<link rel="stylesheet" href="assets/css/style.css?v=11">
+<link rel="stylesheet" href="assets/css/style.css?v=12">
 <script>
-(function(){try{var t=localStorage.getItem("banna-theme");if(t==="light")document.documentElement.setAttribute("data-theme","light");}catch(e){}})();
+(function(){try{var t=localStorage.getItem("banna-theme");if(t==="light")document.documentElement.setAttribute("data-theme","light");var s=localStorage.getItem("banna-scale");if(s&&/^[1-4]$/.test(s))document.documentElement.setAttribute("data-scale",s);}catch(e){}})();
 </script>
 </head>
 <body>
@@ -33,9 +33,13 @@
 
 <header class="site-head">
   <div class="wrap head-in">
-    <button class="theme-toggle theme-toggle--head" id="theme-toggle" type="button" aria-label="تبديل الوضع الليلي والنهاري">
-      <span class="tt-ico" aria-hidden="true">☀</span><span class="tt-label">نهاري</span>
-    </button>
+    <div class="head-tools">
+      <button class="theme-toggle theme-toggle--head" id="theme-toggle" type="button" aria-label="تبديل الوضع الليلي والنهاري">
+        <span class="tt-ico" aria-hidden="true">☀</span><span class="tt-label">نهاري</span>
+      </button>
+      <button class="theme-toggle theme-toggle--head scale-btn" id="scale-up" type="button" aria-label="تكبير حجم الخط والأزرار" title="تكبير">أ+</button>
+      <button class="theme-toggle theme-toggle--head scale-btn" id="scale-down" type="button" aria-label="تصغير حجم الخط والأزرار" title="تصغير">أ−</button>
+    </div>
     <a class="brand" href="#home" data-link>
       <svg class="logo" viewBox="0 0 64 64" aria-hidden="true">
         <g fill="none" stroke="currentColor" stroke-width="2">
@@ -713,6 +717,6 @@
   <audio id="audio" preload="metadata"></audio>
 </div>
 
-<script src="assets/js/app.js?v=10"></script>
+<script src="assets/js/app.js?v=11"></script>
 </body>
 </html>
