@@ -672,3 +672,4 @@ html[data-theme="light"] .tl-body p,html[data-theme="light"] .tl-year{color:#241
   padding:6px 11px;font-size:12px
 }
 @media (max-width:620px){.theme-toggle--head{padding:5px 9px;font-size:11.5px}}
+html[data-theme="light"] .s-num,html[data-theme="light"] .t-idx,html[data-theme="light"] .t-len{color:#5c4712}
