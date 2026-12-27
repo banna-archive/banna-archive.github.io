@@ -239,7 +239,7 @@
       lists.rare.push({
         name: t.title,
         sub: t.place || "تسجيل نادر",
-        url: ARCHIVE_BASE + collection + "/" + encodeURIComponent(t.file),
+        url: t.url || (ARCHIVE_BASE + (t.collection || collection) + "/" + encodeURIComponent(t.file)),
         file: t.file,
         len: fmtLen(t.length),
       });
@@ -321,8 +321,10 @@
     fetch("data/surahs.json").then((r) => r.json()),
     fetch("data/rare.json").then((r) => r.json()),
     fetch("data/rare-more.json").then((r) => r.json()),
+    fetch("data/rare-hafalat.json").then((r) => r.json()),
+    fetch("data/rare-sources.json").then((r) => r.json()),
   ])
-    .then(([s, r, r2]) => {
+    .then(([s, r, r2, r3, r4]) => {
       surahs = s;
       rare = r;
       buildGrid("murattal", $("#grid-murattal"));
@@ -333,6 +335,10 @@
       $("#rare-count").textContent = `(${ar(r.length)} تسجيلًا)`;
       buildRareList($("#rare-more-list"), r2, "Mahmoud_Ali_Al_Banna_uP_bY_mUSLEm");
       $("#rare-more-count").textContent = `(${ar(r2.length)} تسجيلًا)`;
+      buildRareList($("#hafalat-list"), r3, "1-51-77");
+      $("#hafalat-count").textContent = `(${ar(r3.length)} تسجيلًا)`;
+      buildRareList($("#src-list"), r4, "Mahmoud_Ali_Al_Banna_uP_bY_mUSLEm");
+      $("#src-count").textContent = `(${ar(r4.length)} تسجيلًا)`;
 
       $$(".tab").forEach((t) => t.addEventListener("click", () => activateTab(t.dataset.tab)));
       $$("[data-tab-link]").forEach((a) =>
