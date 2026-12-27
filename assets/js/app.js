@@ -175,12 +175,15 @@
     let type = "all";
     const apply = () => {
       const nq = norm(q);
-      const nqDigits = q.replace(/[٠-٩]/g, (d) => String(AR.indexOf(d))).trim();
+      const nqDigits = q.replace(/[٠-٩]/g, (d) => String(AR.indexOf(d))).replace(/[^0-9]/g, "").trim();
       let shown = 0;
       [...gridEl.children].forEach((card, i) => {
         const s = surahs[i];
         const okQ =
-          !nq || norm(s.name).includes(nq) || norm(s.en).includes(nq) || String(s.n) === nqDigits;
+          !nq ||
+          norm(s.name).includes(nq) ||
+          norm(s.en).includes(nq) ||
+          (nqDigits !== "" && String(s.n) === nqDigits);
         const okT = type === "all" || s.type === type;
         const vis = okQ && okT;
         card.hidden = !vis;
@@ -246,6 +249,35 @@
       frag.appendChild(rareRow(t, i));
     });
     listEl.appendChild(frag);
+  }
+
+  /* ---------- بحث التسجيلات النادرة ---------- */
+  function wireRareSearch() {
+    const input = $("#q-rare");
+    if (!input) return;
+    const countEl = $("#count-rare");
+    const rows = () => $$("#panel-rare .track");
+    const apply = () => {
+      const raw = input.value;
+      const nq = norm(raw);
+      const digits = raw.replace(/[٠-٩]/g, (d) => String(AR.indexOf(d))).replace(/[^0-9]/g, "");
+      const surahName = digits && surahs[parseInt(digits, 10) - 1] ? norm(surahs[parseInt(digits, 10) - 1].name) : "";
+      let shown = 0;
+      const all = rows();
+      all.forEach((r) => {
+        const txt = norm(r.textContent || "");
+        const vis = !nq || txt.includes(nq) || (surahName && txt.includes(surahName));
+        r.hidden = !vis;
+        if (vis) shown++;
+      });
+      countEl.textContent = !nq
+        ? `يظهر ${ar(all.length)} تسجيلًا`
+        : shown
+        ? `يظهر ${ar(shown)} من ${ar(all.length)} تسجيلًا`
+        : "لا يوجد تسجيل بهذا الاسم أو الرقم.";
+    };
+    input.addEventListener("input", apply);
+    apply();
   }
 
   /* ---------- التابات ---------- */
@@ -362,6 +394,7 @@
       $("#hafalat-count").textContent = `(${ar(r3.length)} تسجيلًا)`;
       buildRareList($("#src-list"), r4, "Mahmoud_Ali_Al_Banna_uP_bY_mUSLEm");
       $("#src-count").textContent = `(${ar(r4.length)} تسجيلًا)`;
+      wireRareSearch();
 
       $$(".tab").forEach((t) => t.addEventListener("click", () => activateTab(t.dataset.tab)));
       $$("[data-tab-link]").forEach((a) =>
