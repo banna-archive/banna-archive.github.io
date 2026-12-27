@@ -376,6 +376,27 @@
     });
   })();
 
+  /* ---------- حجم الخط والأزرار ---------- */
+  (function () {
+    const KEY = "banna-scale", DEF = 2, MIN = 1, MAX = 4;
+    const cur = () => parseInt(document.documentElement.getAttribute("data-scale") || DEF, 10) || DEF;
+    const dn = document.getElementById("scale-down"), up = document.getElementById("scale-up");
+    function sync() {
+      const v = cur();
+      if (dn) dn.disabled = v <= MIN;
+      if (up) up.disabled = v >= MAX;
+    }
+    function apply(v) {
+      v = Math.min(MAX, Math.max(MIN, v));
+      document.documentElement.setAttribute("data-scale", String(v));
+      try { localStorage.setItem(KEY, String(v)); } catch (e) {}
+      sync();
+    }
+    if (dn) dn.addEventListener("click", () => apply(cur() - 1));
+    if (up) up.addEventListener("click", () => apply(cur() + 1));
+    sync();
+  })();
+
   /* ---------- الإقلاع ---------- */
   Promise.all([
     fetch("data/surahs.json").then((r) => r.json()),
