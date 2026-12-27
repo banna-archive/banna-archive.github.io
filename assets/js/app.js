@@ -261,6 +261,7 @@
       const raw = input.value;
       const nq = norm(raw);
       const digits = raw.replace(/[٠-٩]/g, (d) => String(AR.indexOf(d))).replace(/[^0-9]/g, "");
+      const digitsOnly = digits !== "" && /^[0-9\s]+$/.test(raw.replace(/[٠-٩]/g, "0"));
       const surahName = digits && surahs[parseInt(digits, 10) - 1] ? norm(surahs[parseInt(digits, 10) - 1].name) : "";
       let shown = 0;
       const all = rows();
@@ -268,7 +269,9 @@
         const nameEl = r.querySelector(".t-name");
         const metaEl = r.querySelector(".t-meta");
         const txt = norm((nameEl ? nameEl.textContent : "") + " " + (metaEl ? metaEl.textContent : ""));
-        const vis = !nq || txt.includes(nq) || (surahName && txt.includes(surahName));
+        const vis = digitsOnly
+          ? !!(surahName && txt.includes(surahName))
+          : !nq || txt.includes(nq) || !!(surahName && txt.includes(surahName));
         r.hidden = !vis;
         if (vis) shown++;
       });
