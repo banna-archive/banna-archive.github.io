@@ -625,3 +625,7 @@ html[data-theme="light"] .player .p-title,html[data-theme="light"] .player .p-su
 html[data-theme="light"] .theme-toggle{background:rgba(255,253,247,.8);color:#6f5416;border-color:rgba(138,106,31,.45)}
 html[data-theme="light"] .site-head{background:rgba(247,242,230,.92);border-bottom-color:var(--line)}
 html[data-theme="light"] .head-in .brand,html[data-theme="light"] .brand-txt{color:var(--ink)}
+html[data-theme="light"] .top-dedication{background:linear-gradient(90deg,rgba(200,169,94,.18),rgba(200,169,94,.06));border-bottom-color:var(--line)}
+html[data-theme="light"] .top-dedication p{color:#5c4712}
+html[data-theme="light"] .notice-box{background:rgba(255,253,247,.9);border-color:var(--line);color:var(--ink)}
+html[data-theme="light"] .notice-box p{color:#3b3222}
