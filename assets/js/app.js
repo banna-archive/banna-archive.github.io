@@ -265,7 +265,9 @@
       let shown = 0;
       const all = rows();
       all.forEach((r) => {
-        const txt = norm(r.textContent || "");
+        const nameEl = r.querySelector(".t-name");
+        const metaEl = r.querySelector(".t-meta");
+        const txt = norm((nameEl ? nameEl.textContent : "") + " " + (metaEl ? metaEl.textContent : ""));
         const vis = !nq || txt.includes(nq) || (surahName && txt.includes(surahName));
         r.hidden = !vis;
         if (vis) shown++;
