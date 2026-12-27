@@ -329,13 +329,66 @@
     window.addEventListener("hashchange", () => setTimeout(() => mark(document), 60));
   }
 
+  /* ---------- صفحة الجامع ---------- */
+  let MOSQUES = [];
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+  function renderMosque(id) {
+    const box = $("#mosque-detail");
+    if (!box) return;
+    const m = MOSQUES.find((x) => x.id === id);
+    if (!m) {
+      box.innerHTML = '<div class="m-detail"><h1>الجامع غير موجود</h1><p class="m-sub">يمكن الرجوع إلى قائمة المساجد من الزرار فوق.</p></div>';
+      return;
+    }
+    const facts = (m.facts || []).map((f) => `<li>${esc(f)}</li>`).join("");
+    const img = m.img
+      ? `<figure class="m-figure"><img src="${esc(m.img)}" alt="${esc(m.name)}" loading="lazy"><figcaption>صورة من أرشيف الموقع — المصدر: <a href="https://ar.assabile.com/mahmoud-ali-al-banna/photos" target="_blank" rel="noopener">السبيل (assabile.com)</a></figcaption></figure>`
+      : "";
+    const audio = m.audioQ
+      ? `<a class="m-audio" href="#rare" data-rare-q="${esc(m.audioQ)}">♪ اسمع تسجيلات مرتبطة بهذا الجامع</a>`
+      : `<p class="m-sub">مفيش تسجيلات مرتبطة بالاسم ده على الموقع لحد الآن.</p>`;
+    box.innerHTML = `
+      <div class="m-detail">
+        <span class="m-tag">${esc(m.period)}</span>
+        <h1>${esc(m.name)}</h1>
+        <p class="m-sub">${esc(m.place)}</p>
+        ${img}
+        <div class="m-block">
+          <h2>اللي معروف عنه</h2>
+          <ul class="m-facts">${facts || '<li>معلومات قليلة متاحة.</li>'}</ul>
+        </div>
+        ${m.note ? `<div class="m-block"><h2>ملاحظة على المصادر</h2><div class="m-note">${esc(m.note)}</div></div>` : ""}
+        <div class="m-block">
+          <h2>تسجيلات من الموقع</h2>
+          ${audio}
+        </div>
+        <p class="m-src">المصادر: (${esc(m.sources)}) — التفاصيل الكاملة في <a href="#sources">صفحة المصادر</a>.</p>
+      </div>`;
+  }
+
+  // بحث سريع في التسجيلات النادرة عند الوصول من صفحة جامع
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest && e.target.closest("[data-rare-q]");
+    if (!a) return;
+    const q = a.getAttribute("data-rare-q");
+    setTimeout(() => {
+      const inp = document.getElementById("q-rare");
+      if (inp) { inp.value = q; inp.dispatchEvent(new Event("input", { bubbles: true })); }
+    }, 260);
+  });
+
   /* ---------- التوجيه ---------- */
-  const ROUTES = ["home", "sira", "mosques", "library", "qiraat", "photos", "quotes", "sources"];
+  const ROUTES = ["home", "sira", "mosques", "mosque", "library", "qiraat", "photos", "quotes", "sources"];
   const ALIAS = { murattal: ["library", "murattal"], mujawwad: ["library", "mujawwad"], rare: ["library", "rare"] };
 
   function route() {
     let h = (location.hash || "#home").replace("#", "");
-    let tab = null;
+    let tab = null, mid = null;
+    if (h.indexOf("mosque/") === 0) {
+      mid = decodeURIComponent(h.slice(7));
+      h = "mosque";
+    }
     if (ALIAS[h]) {
       tab = ALIAS[h][1];
       h = ALIAS[h][0];
@@ -346,9 +399,16 @@
       if (el) el.hidden = r !== h;
     });
     if (tab) activateTab(tab);
-    $$(".nav a").forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === "#" + h));
-    const t = document.querySelector("#route-" + h + " .page-title");
-    document.title = t ? `${t.textContent} — محمود علي البنا` : "الشيخ محمود علي البنا — الصفحة التعريفية";
+    if (h === "mosque") renderMosque(mid);
+    const navKey = h === "mosque" ? "mosques" : h;
+    $$(".nav a").forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === "#" + navKey));
+    if (h === "mosque") {
+      const mt = document.querySelector("#mosque-detail h1");
+      document.title = mt ? `${mt.textContent} — محمود علي البنا` : "المساجد — محمود علي البنا";
+    } else {
+      const t = document.querySelector("#route-" + h + " .page-title");
+      document.title = t ? `${t.textContent} — محمود علي البنا` : "الشيخ محمود علي البنا — الصفحة التعريفية";
+    }
     window.scrollTo(0, 0);
   }
   window.addEventListener("hashchange", route);
@@ -404,10 +464,12 @@
     fetch("data/rare-more.json").then((r) => r.json()),
     fetch("data/rare-hafalat.json").then((r) => r.json()),
     fetch("data/rare-sources.json").then((r) => r.json()),
+    fetch("data/mosques.json").then((r) => r.json()).catch(() => []),
   ])
-    .then(([s, r, r2, r3, r4]) => {
+    .then(([s, r, r2, r3, r4, mosq]) => {
       surahs = s;
       rare = r;
+      MOSQUES = Array.isArray(mosq) ? mosq : [];
       buildGrid("murattal", $("#grid-murattal"));
       buildGrid("mujawwad", $("#grid-mujawwad"));
       wireSearch("murattal", $("#q-murattal"), $("#panel-murattal .chips"), $("#grid-murattal"), $("#count-murattal"));
