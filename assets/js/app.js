@@ -464,7 +464,7 @@
     fetch("data/rare-more.json").then((r) => r.json()),
     fetch("data/rare-hafalat.json").then((r) => r.json()),
     fetch("data/rare-sources.json").then((r) => r.json()),
-    fetch("data/mosques.json").then((r) => r.json()).catch(() => []),
+    fetch("data/mosques.json?v=2").then((r) => r.json()).catch(() => []),
   ])
     .then(([s, r, r2, r3, r4, mosq]) => {
       surahs = s;
