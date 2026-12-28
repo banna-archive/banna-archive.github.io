@@ -36,26 +36,61 @@ button{background:var(--gold);color:#12180f;border:0;border-radius:10px;padding:
 </div>
 <script>
 var PAGES={home:"الرئيسية",sira:"السيرة",mosques:"المساجد",mosque:"صفحة مسجد",library:"المكتبة الصوتية",qiraat:"الروايات والقراءات",photos:"الصور والفيديو",quotes:"شهادات ومقولات",sources:"المصادر",other:"غير معروف"};
+var NS="bn7f3c9a", AB="https://abacus.jasoncameron.dev/get/"+NS+"/";
 function AR(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d]})}
+function cairoDay(d){return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(d)}
+function get(k){
+  return fetch(AB+k,{cache:"no-store"}).then(function(r){return r.ok?r.json():{value:0}})
+    .then(function(j){return Number(j.value)||0}).catch(function(){return null});
+}
+function chunk(arr,n){var out=[];for(var i=0;i<arr.length;i+=n)out.push(arr.slice(i,i+n));return out}
+function render(d){
+  document.getElementById("v-all").textContent=AR(d.views||0);
+  document.getElementById("u-all").textContent=AR(d.visitors||0);
+  document.getElementById("v-today").textContent=AR(d.today||0);
+  document.getElementById("u-today").textContent=AR(d.todayVisitors||0);
+  document.getElementById("sub").textContent="آخر تحديث: "+(d.updated||"—")+" — بتوقيت القاهرة";
+  var days=(d.days||[]).slice().reverse(), maxv=1;
+  days.forEach(function(x){if(x.v>maxv)maxv=x.v});
+  var html=days.filter(function(x){return x.v>0}).map(function(x){
+    var md=x.day.slice(8,10)+"/"+x.day.slice(5,7);
+    return '<div class="row"><span class="d">'+AR(md)+'</span><span class="bar"><i style="width:'+Math.round(x.v/maxv*100)+'%"></i></span><span class="v">'+AR(x.v)+'</span><span class="u">'+AR(x.u)+' زائر</span></div>';
+  }).join("");
+  document.getElementById("days").innerHTML=html||'<p class="empty">مفيش زيارات مسجّلة لسه.</p>';
+  var rows=(d.pages||[]).map(function(x){return "<tr><td>"+(PAGES[x.page]||x.page)+"</td><td>"+AR(x.v)+"</td></tr>"}).join("");
+  document.getElementById("pages").innerHTML=rows||'<tr><td colspan="2" class="empty">—</td></tr>';
+}
+function live(){
+  var days=[], now=new Date();
+  for(var i=0;i<14;i++){days.push(cairoDay(new Date(now.getTime()-i*86400000)))}
+  var pages=Object.keys(PAGES);
+  var keys=[["newvisitors","newvisitors"]].concat(
+    pages.map(function(p){return ["v-"+p,"v-"+p]}),
+    days.map(function(d){var k=d.replace(/-/g,"");return ["d-"+k,"d-"+k]}),
+    days.map(function(d){var k=d.replace(/-/g,"");return ["dn-"+k,"dn-"+k]})
+  );
+  var res={}, queue=chunk(keys,6), idx=0;
+  function step(){
+    if(idx>=queue.length) return Promise.resolve(res);
+    var part=queue[idx++];
+    return Promise.all(part.map(function(k){return get(k[1]).then(function(v){res[k[0]]=v})})).then(step);
+  }
+  return step().then(function(r){
+    var total=0, pageRows=[];
+    pages.forEach(function(p){var v=r["v-"+p]||0; total+=v; if(v)pageRows.push({page:p,v:v})});
+    pageRows.sort(function(a,b){return b.v-a.v});
+    var dayRows=days.map(function(d){var k=d.replace(/-/g,"");return {day:d,v:r["d-"+k]||0,u:r["dn-"+k]||0}});
+    return {views:total,visitors:r["newvisitors"]||0,today:dayRows[0].v,todayVisitors:dayRows[0].u,
+            days:dayRows,pages:pageRows,
+            updated:new Intl.DateTimeFormat("en-GB",{timeZone:"Africa/Cairo",dateStyle:"short",timeStyle:"short"}).format(new Date())};
+  });
+}
 function load(){
-  fetch("d.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(s){
-    document.getElementById("v-all").textContent=AR(s.views||0);
-    document.getElementById("u-all").textContent=AR(s.visitors||0);
-    document.getElementById("v-today").textContent=AR(s.today||0);
-    document.getElementById("u-today").textContent=AR(s.todayVisitors||0);
-    document.getElementById("sub").textContent="آخر تحديث: "+(s.updated||"—")+" — بتوقيت القاهرة";
-    var days=s.days||[], maxv=1;
-    days.forEach(function(x){if(x.v>maxv)maxv=x.v});
-    var html=days.filter(function(x){return x.v>0}).map(function(x){
-      var md=x.day.slice(8,10)+"/"+x.day.slice(5,7);
-      return '<div class="row"><span class="d">'+AR(md)+'</span><span class="bar"><i style="width:'+Math.round(x.v/maxv*100)+'%"></i></span><span class="v">'+AR(x.v)+'</span><span class="u">'+AR(x.u)+' زائر</span></div>';
-    }).join("");
-    document.getElementById("days").innerHTML=html||'<p class="empty">مفيش زيارات مسجّلة لسه.</p>';
-    var rows=(s.pages||[]).map(function(x){
-      return "<tr><td>"+(PAGES[x.page]||x.page)+"</td><td>"+AR(x.v)+"</td></tr>";
-    }).join("");
-    document.getElementById("pages").innerHTML=rows||'<tr><td colspan="2" class="empty">—</td></tr>';
-  }).catch(function(e){document.getElementById("sub").textContent="مش قادر أحمّل الأرقام — جرّب تحديث الصفحة."});
+  fetch("d.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(render)
+    .catch(function(){})
+    .then(function(){
+      return live().then(function(d){ if(d && (d.views>0 || d.visitors>0)) render(d); }).catch(function(){});
+    });
 }
 load();
 </script></body></html>
