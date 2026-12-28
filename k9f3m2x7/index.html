@@ -71,11 +71,11 @@ function live(){
   var days=[], now=new Date();
   for(var i=0;i<14;i++){days.push(cairoDay(new Date(now.getTime()-i*86400000)))}
   var pages=Object.keys(PAGES);
-  var keys=[["newvisitors","newvisitors"]].concat(
-    pages.map(function(p){return ["v-"+p,"v-"+p]}),
-    days.map(function(d){var k=d.replace(/-/g,"");return ["d-"+k,"d-"+k]}),
-    days.map(function(d){var k=d.replace(/-/g,"");return ["dn-"+k,"dn-"+k]})
-  );
+  var todayK=days[0].replace(/-/g,"");
+  var keys=[["newvisitors","newvisitors"],["dn-"+todayK,"dn-"+todayK],["d-"+todayK,"d-"+todayK]]
+    .concat(pages.map(function(p){return ["v-"+p,"v-"+p]}))
+    .concat(days.slice(1).map(function(d){var k=d.replace(/-/g,"");return ["d-"+k,"d-"+k]}))
+    .concat(days.slice(1).map(function(d){var k=d.replace(/-/g,"");return ["dn-"+k,"dn-"+k]}));
   var res={}, queue=chunk(keys,2), idx=0;
   function step(){
     if(idx>=queue.length) return Promise.resolve(res);
