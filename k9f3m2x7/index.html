@@ -30,46 +30,31 @@ button{background:var(--gold);color:#12180f;border:0;border-radius:10px;padding:
 </div>
 <h2>آخر ١٤ يوم</h2><div id="days"><p class="empty">جارٍ التحميل…</p></div>
 <h2>الصفحات الأكثر زيارة</h2>
-<table><thead><tr><th>الصفحة</th><th>زيارات</th><th>زوار</th></tr></thead><tbody id="pages"><tr><td colspan="3" class="empty">—</td></tr></tbody></table>
+<table><thead><tr><th>الصفحة</th><th>زيارات</th></tr></thead><tbody id="pages"><tr><td colspan="2" class="empty">—</td></tr></tbody></table>
 <button onclick="load()">تحديث الأرقام</button>
 <footer>أرقام مجهولة الهوية — مفيش أي بيانات شخصية.</footer>
 </div>
 <script>
 var PAGES={home:"الرئيسية",sira:"السيرة",mosques:"المساجد",mosque:"صفحة مسجد",library:"المكتبة الصوتية",qiraat:"الروايات والقراءات",photos:"الصور والفيديو",quotes:"شهادات ومقولات",sources:"المصادر",other:"غير معروف"};
 function AR(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d]})}
-function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function load(){
   fetch("d.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(s){
-    var days=s.days||{}, seen=s.seen||{};
-    var total=0, pageTot={};
-    Object.keys(days).forEach(function(day){
-      var d=days[day];
-      Object.keys(d).forEach(function(p){
-        var o=d[p]; total+=o.v||0;
-        var pt=pageTot[p]||(pageTot[p]={v:0,ids:{}});
-        pt.v+=o.v||0; Object.keys(o.ids||{}).forEach(function(k){pt.ids[k]=1});
-      });
-    });
-    var t=days[today()]||{}, tv=0, tids={};
-    Object.keys(t).forEach(function(p){tv+=t[p].v||0;Object.keys(t[p].ids||{}).forEach(function(k){tids[k]=1})});
-    document.getElementById("v-all").textContent=AR(total);
-    document.getElementById("u-all").textContent=AR(Object.keys(seen).length);
-    document.getElementById("v-today").textContent=AR(tv);
-    document.getElementById("u-today").textContent=AR(Object.keys(tids).length);
+    document.getElementById("v-all").textContent=AR(s.views||0);
+    document.getElementById("u-all").textContent=AR(s.visitors||0);
+    document.getElementById("v-today").textContent=AR(s.today||0);
+    document.getElementById("u-today").textContent=AR(s.todayVisitors||0);
     document.getElementById("sub").textContent="آخر تحديث: "+(s.updated||"—")+" — بتوقيت القاهرة";
-    var list=Object.keys(days).sort().reverse().slice(0,14);
-    var maxv=1; list.forEach(function(day){var v=0;Object.keys(days[day]).forEach(function(p){v+=days[day][p].v||0});if(v>maxv)maxv=v});
-    var html=list.map(function(day){
-      var v=0,ids={};
-      Object.keys(days[day]).forEach(function(p){v+=days[day][p].v||0;Object.keys(days[day][p].ids||{}).forEach(function(k){ids[k]=1})});
-      var md=day.slice(8,10)+"/"+day.slice(5,7);
-      return '<div class="row"><span class="d">'+AR(md)+'</span><span class="bar"><i style="width:'+Math.round(v/maxv*100)+'%"></i></span><span class="v">'+AR(v)+'</span><span class="u">'+AR(Object.keys(ids).length)+' زائر</span></div>';
+    var days=s.days||[], maxv=1;
+    days.forEach(function(x){if(x.v>maxv)maxv=x.v});
+    var html=days.filter(function(x){return x.v>0}).map(function(x){
+      var md=x.day.slice(8,10)+"/"+x.day.slice(5,7);
+      return '<div class="row"><span class="d">'+AR(md)+'</span><span class="bar"><i style="width:'+Math.round(x.v/maxv*100)+'%"></i></span><span class="v">'+AR(x.v)+'</span><span class="u">'+AR(x.u)+' زائر</span></div>';
     }).join("");
     document.getElementById("days").innerHTML=html||'<p class="empty">مفيش زيارات مسجّلة لسه.</p>';
-    var rows=Object.keys(pageTot).map(function(p){return {p:p,v:pageTot[p].v,u:Object.keys(pageTot[p].ids).length}})
-      .sort(function(a,b){return b.v-a.v}).map(function(x){
-        return "<tr><td>"+(PAGES[x.p]||x.p)+"</td><td>"+AR(x.v)+"</td><td>"+AR(x.u)+"</td></tr>"}).join("");
-    document.getElementById("pages").innerHTML=rows||'<tr><td colspan="3" class="empty">—</td></tr>';
+    var rows=(s.pages||[]).map(function(x){
+      return "<tr><td>"+(PAGES[x.page]||x.page)+"</td><td>"+AR(x.v)+"</td></tr>";
+    }).join("");
+    document.getElementById("pages").innerHTML=rows||'<tr><td colspan="2" class="empty">—</td></tr>';
   }).catch(function(e){document.getElementById("sub").textContent="مش قادر أحمّل الأرقام — جرّب تحديث الصفحة."});
 }
 load();
