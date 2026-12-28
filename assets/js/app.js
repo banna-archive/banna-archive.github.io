@@ -378,6 +378,28 @@
     }, 260);
   });
 
+  /* ---------- وصف وعنوان لكل قسم (للبحث والمشاركة) ---------- */
+  const META = {
+    home: ["الشيخ محمود علي البنا — الصفحة التعريفية والمكتبة الصوتية", "المصحف المرتل والمجود كاملًا بصوت الشيخ محمود علي البنا (١٩٢٦–١٩٨٥)، وتسجيلات نادرة، وسيرة موثقة بمصادرها."],
+    sira: ["السيرة — الشيخ محمود علي البنا", "سيرة الشيخ محمود علي البنا: من شبرا باص إلى الحسين، مع خط زمني موثق واختلافات المصادر."],
+    mosques: ["المساجد التي قرأ فيها — الشيخ محمود علي البنا", "المساجد التي قرأ فيها الشيخ محمود علي البنا: عين الحياة، الرفاعي، الجامع الأحمدي، البدوي، الحسين، السيدة نفيسة."],
+    mosque: ["مساجد الشيخ محمود علي البنا", "تفاصيل المساجد التي قرأ فيها الشيخ محمود علي البنا."],
+    library: ["المكتبة الصوتية — الشيخ محمود علي البنا", "المصحف المرتل والمجود كاملًا (١١٤ سورة لكل منهما) وتسجيلات نادرة بصوت الشيخ محمود علي البنا."],
+    qiraat: ["القراءات — الشيخ محمود علي البنا", "قراءات الشيخ محمود علي البنا وروايته، وأين تلقى القراءات العشر."],
+    photos: ["الصور — الشيخ محمود علي البنا", "صور الشيخ محمود علي البنا بمصادرها."],
+    quotes: ["شهادات — الشيخ محمود علي البنا", "شهادات ومقتطفات عن الشيخ محمود علي البنا."],
+    sources: ["المصادر — الشيخ محمود علي البنا", "قائمة المصادر التي بُني عليها الموقع، واختلافات المصادر كما هي."]
+  };
+  function setMeta(title, desc) {
+    document.title = title;
+    const d = document.querySelector('meta[name="description"]');
+    if (d && desc) d.setAttribute("content", desc);
+    const ot = document.querySelector('meta[property="og:title"]');
+    if (ot) ot.setAttribute("content", title);
+    const od = document.querySelector('meta[property="og:description"]');
+    if (od && desc) od.setAttribute("content", desc);
+  }
+
   /* ---------- التوجيه ---------- */
   const ROUTES = ["home", "sira", "mosques", "mosque", "library", "qiraat", "photos", "quotes", "sources"];
   const ALIAS = { murattal: ["library", "murattal"], mujawwad: ["library", "mujawwad"], rare: ["library", "rare"] };
@@ -404,10 +426,10 @@
     $$(".nav a").forEach((a) => a.classList.toggle("is-active", a.getAttribute("href") === "#" + navKey));
     if (h === "mosque") {
       const mt = document.querySelector("#mosque-detail h1");
-      document.title = mt ? `${mt.textContent} — محمود علي البنا` : "المساجد — محمود علي البنا";
+      setMeta(mt ? `${mt.textContent} — محمود علي البنا` : "المساجد — محمود علي البنا", "تفاصيل المساجد التي قرأ فيها الشيخ محمود علي البنا.");
     } else {
-      const t = document.querySelector("#route-" + h + " .page-title");
-      document.title = t ? `${t.textContent} — محمود علي البنا` : "الشيخ محمود علي البنا — الصفحة التعريفية";
+      const m = META[h] || META.home;
+      setMeta(m[0], m[1]);
     }
     window.scrollTo(0, 0);
   }
