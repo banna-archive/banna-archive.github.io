@@ -1,6 +1,7 @@
 /* عدّاد زيارات موقع الشيخ البنا — مجهول الهوية، بدون كوكيز */
 (function () {
-  var EP = "https://ntfy.sh/bn7f3c9a-k2m9x4q";
+  var NS = "bn7f3c9a";
+  var B = "https://abacus.jasoncameron.dev";
   var K = "bn_visitor";
   function vid() {
     try {
@@ -12,21 +13,35 @@
       return v;
     } catch (e) { return ""; }
   }
+  function day() {
+    var d = new Date();
+    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0");
+  }
   function route() {
     var h = (location.hash || "").replace(/^#/, "").split("/")[0].split("?")[0];
     return h || "home";
   }
+  function hit(key) {
+    try { fetch(B + "/hit/" + NS + "/" + key, { mode: "cors", cache: "no-store" }); } catch (e) {}
+  }
+  function hitOnce(key, cb) {
+    try {
+      fetch(B + "/hit/" + NS + "/" + key, { mode: "cors", cache: "no-store" })
+        .then(function (r) { return r.json(); })
+        .then(function (j) { if (j && j.value === 1 && cb) cb(); })
+        .catch(function () {});
+    } catch (e) {}
+  }
   function send(p) {
     var v = vid();
     if (!v) return;
-    var body = JSON.stringify({ p: p, v: v });
-    try {
-      if (navigator.sendBeacon) {
-        navigator.sendBeacon(EP, new Blob([body], { type: "text/plain;charset=UTF-8" }));
-      } else {
-        fetch(EP, { method: "POST", body: body, mode: "cors", keepalive: true, headers: { "content-type": "text/plain;charset=UTF-8" } });
-      }
-    } catch (e) {}
+    var d = day();
+    hit("v-" + p);
+    hit("d-" + d);
+    hitOnce("u-" + v, function () {
+      hit("newvisitors");
+      hit("dn-" + d);
+    });
   }
   var last = null, t = null;
   function fire() { var p = route(); if (p === last) return; last = p; send(p); }
