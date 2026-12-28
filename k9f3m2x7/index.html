@@ -39,9 +39,16 @@ var PAGES={home:"الرئيسية",sira:"السيرة",mosques:"المساجد",
 var NS="bn7f3c9a", AB="https://abacus.jasoncameron.dev/get/"+NS+"/";
 function AR(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d]})}
 function cairoDay(d){return new Intl.DateTimeFormat("en-CA",{timeZone:"Africa/Cairo",year:"numeric",month:"2-digit",day:"2-digit"}).format(d)}
-function get(k){
-  return fetch(AB+k,{cache:"no-store"}).then(function(r){return r.ok?r.json():{value:0}})
-    .then(function(j){return Number(j.value)||0}).catch(function(){return null});
+function get(k,tries){
+  tries=tries||3;
+  return fetch(AB+k,{cache:"no-store"}).then(function(r){
+    if(r.ok) return r.json().then(function(j){return Number(j.value)||0});
+    if(r.status===404) return 0;
+    throw new Error("http "+r.status);
+  }).catch(function(e){
+    if(tries>1) return new Promise(function(res){setTimeout(res,500)}).then(function(){return get(k,tries-1)});
+    return null;
+  });
 }
 function chunk(arr,n){var out=[];for(var i=0;i<arr.length;i+=n)out.push(arr.slice(i,i+n));return out}
 function render(d){
@@ -69,11 +76,12 @@ function live(){
     days.map(function(d){var k=d.replace(/-/g,"");return ["d-"+k,"d-"+k]}),
     days.map(function(d){var k=d.replace(/-/g,"");return ["dn-"+k,"dn-"+k]})
   );
-  var res={}, queue=chunk(keys,6), idx=0;
+  var res={}, queue=chunk(keys,2), idx=0;
   function step(){
     if(idx>=queue.length) return Promise.resolve(res);
     var part=queue[idx++];
-    return Promise.all(part.map(function(k){return get(k[1]).then(function(v){res[k[0]]=v})})).then(step);
+    return Promise.all(part.map(function(k){return get(k[1]).then(function(v){res[k[0]]=v})}))
+      .then(function(){return new Promise(function(r){setTimeout(r,120)})}).then(step);
   }
   return step().then(function(r){
     var total=0, pageRows=[];
@@ -89,7 +97,7 @@ function load(){
   fetch("d.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(render)
     .catch(function(){})
     .then(function(){
-      return live().then(function(d){ if(d && (d.views>0 || d.visitors>0)) render(d); }).catch(function(){});
+      return live().then(function(d){ if(d) render(d); }).catch(function(){});
     });
 }
 load();
