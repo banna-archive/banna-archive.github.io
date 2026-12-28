@@ -68,14 +68,27 @@
     markPlaying();
     audio.play().catch(() => {});
     if ("mediaSession" in navigator) {
+      const abs = (u) => new URL(u, location.href).href;
       navigator.mediaSession.metadata = new MediaMetadata({
         title: t.name,
         artist: "الشيخ محمود علي البنا",
         album: KIND_LABEL[kind],
+        artwork: [
+          { src: abs("assets/img/banna-portrait.jpg"), sizes: "512x512", type: "image/jpeg" },
+          { src: abs("assets/img/banna-hero.jpg"), sizes: "1024x1024", type: "image/jpeg" }
+        ]
       });
       try {
+        navigator.mediaSession.setActionHandler("play", () => { audio.play().catch(() => {}); });
+        navigator.mediaSession.setActionHandler("pause", () => { audio.pause(); });
         navigator.mediaSession.setActionHandler("previoustrack", prevTrack);
         navigator.mediaSession.setActionHandler("nexttrack", nextTrack);
+        navigator.mediaSession.setActionHandler("seekbackward", (d) => {
+          audio.currentTime = Math.max(0, audio.currentTime - (d.seekOffset || 10));
+        });
+        navigator.mediaSession.setActionHandler("seekforward", (d) => {
+          audio.currentTime = Math.min(audio.duration || audio.currentTime + 10, audio.currentTime + (d.seekOffset || 10));
+        });
       } catch (_) {}
     }
   }
@@ -118,10 +131,12 @@
   audio.addEventListener("play", () => {
     pToggle.textContent = "❚❚";
     pToggle.setAttribute("aria-label", "إيقاف مؤقت");
+    if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "playing";
   });
   audio.addEventListener("pause", () => {
     pToggle.textContent = "▶";
     pToggle.setAttribute("aria-label", "تشغيل");
+    if ("mediaSession" in navigator) navigator.mediaSession.playbackState = "paused";
   });
   audio.addEventListener("loadedmetadata", () => {
     if (isFinite(audio.duration) && audio.duration > 0) pDur.textContent = fmt(audio.duration);
