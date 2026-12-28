@@ -1,0 +1,76 @@
+<!doctype html><html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow,noarchive">
+<title>إحصائيات</title>
+<style>
+:root{--bg:#0f1512;--card:#17211c;--ink:#eaf3ee;--dim:#9db3a8;--gold:#c9a227;--line:#243229}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.6}
+.wrap{max-width:760px;margin:0 auto;padding:18px 14px 40px}h1{font-size:20px;margin:6px 0 2px}
+.sub{color:var(--dim);font-size:13px;margin-bottom:18px}
+.cards{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+.card .k{color:var(--dim);font-size:12px}.card .n{font-size:30px;font-weight:700;color:var(--gold);line-height:1.2}
+h2{font-size:15px;margin:22px 0 10px;color:var(--dim);font-weight:600}
+.row{display:flex;align-items:center;gap:8px;font-size:13px;padding:4px 0}
+.row .d{width:46px;color:var(--dim)}.row .bar{flex:1;height:10px;background:#1f2b25;border-radius:6px;overflow:hidden}
+.row .bar i{display:block;height:100%;background:var(--gold);border-radius:6px}
+.row .v{width:42px;text-align:left;font-weight:600}.row .u{width:70px;text-align:left;color:var(--dim);font-size:12px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right}
+th{color:var(--dim);font-weight:600;font-size:12px}.empty{color:var(--dim);text-align:center;padding:12px}
+footer{margin-top:26px;color:var(--dim);font-size:12px;text-align:center}
+button{background:var(--gold);color:#12180f;border:0;border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px;margin-top:18px;width:100%}
+</style></head><body><div class="wrap">
+<h1>إحصائيات موقع الشيخ البنا</h1>
+<div class="sub" id="sub">جارٍ التحميل…</div>
+<div class="cards">
+<div class="card"><div class="k">إجمالي الزيارات</div><div class="n" id="v-all">٠</div></div>
+<div class="card"><div class="k">الزوار المميزون (كل الوقت)</div><div class="n" id="u-all">٠</div></div>
+<div class="card"><div class="k">زيارات النهاردة</div><div class="n" id="v-today">٠</div></div>
+<div class="card"><div class="k">زوار النهاردة</div><div class="n" id="u-today">٠</div></div>
+</div>
+<h2>آخر ١٤ يوم</h2><div id="days"><p class="empty">جارٍ التحميل…</p></div>
+<h2>الصفحات الأكثر زيارة</h2>
+<table><thead><tr><th>الصفحة</th><th>زيارات</th><th>زوار</th></tr></thead><tbody id="pages"><tr><td colspan="3" class="empty">—</td></tr></tbody></table>
+<button onclick="load()">تحديث الأرقام</button>
+<footer>أرقام مجهولة الهوية — مفيش أي بيانات شخصية.</footer>
+</div>
+<script>
+var PAGES={home:"الرئيسية",sira:"السيرة",mosques:"المساجد",mosque:"صفحة مسجد",library:"المكتبة الصوتية",qiraat:"الروايات والقراءات",photos:"الصور والفيديو",quotes:"شهادات ومقولات",sources:"المصادر",other:"غير معروف"};
+function AR(n){return String(n).replace(/[0-9]/g,function(d){return "٠١٢٣٤٥٦٧٨٩"[+d]})}
+function today(){var d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function load(){
+  fetch("d.json?t="+Date.now(),{cache:"no-store"}).then(function(r){return r.json()}).then(function(s){
+    var days=s.days||{}, seen=s.seen||{};
+    var total=0, pageTot={};
+    Object.keys(days).forEach(function(day){
+      var d=days[day];
+      Object.keys(d).forEach(function(p){
+        var o=d[p]; total+=o.v||0;
+        var pt=pageTot[p]||(pageTot[p]={v:0,ids:{}});
+        pt.v+=o.v||0; Object.keys(o.ids||{}).forEach(function(k){pt.ids[k]=1});
+      });
+    });
+    var t=days[today()]||{}, tv=0, tids={};
+    Object.keys(t).forEach(function(p){tv+=t[p].v||0;Object.keys(t[p].ids||{}).forEach(function(k){tids[k]=1})});
+    document.getElementById("v-all").textContent=AR(total);
+    document.getElementById("u-all").textContent=AR(Object.keys(seen).length);
+    document.getElementById("v-today").textContent=AR(tv);
+    document.getElementById("u-today").textContent=AR(Object.keys(tids).length);
+    document.getElementById("sub").textContent="آخر تحديث: "+(s.updated||"—")+" — بتوقيت القاهرة";
+    var list=Object.keys(days).sort().reverse().slice(0,14);
+    var maxv=1; list.forEach(function(day){var v=0;Object.keys(days[day]).forEach(function(p){v+=days[day][p].v||0});if(v>maxv)maxv=v});
+    var html=list.map(function(day){
+      var v=0,ids={};
+      Object.keys(days[day]).forEach(function(p){v+=days[day][p].v||0;Object.keys(days[day][p].ids||{}).forEach(function(k){ids[k]=1})});
+      var md=day.slice(8,10)+"/"+day.slice(5,7);
+      return '<div class="row"><span class="d">'+AR(md)+'</span><span class="bar"><i style="width:'+Math.round(v/maxv*100)+'%"></i></span><span class="v">'+AR(v)+'</span><span class="u">'+AR(Object.keys(ids).length)+' زائر</span></div>';
+    }).join("");
+    document.getElementById("days").innerHTML=html||'<p class="empty">مفيش زيارات مسجّلة لسه.</p>';
+    var rows=Object.keys(pageTot).map(function(p){return {p:p,v:pageTot[p].v,u:Object.keys(pageTot[p].ids).length}})
+      .sort(function(a,b){return b.v-a.v}).map(function(x){
+        return "<tr><td>"+(PAGES[x.p]||x.p)+"</td><td>"+AR(x.v)+"</td><td>"+AR(x.u)+"</td></tr>"}).join("");
+    document.getElementById("pages").innerHTML=rows||'<tr><td colspan="3" class="empty">—</td></tr>';
+  }).catch(function(e){document.getElementById("sub").textContent="مش قادر أحمّل الأرقام — جرّب تحديث الصفحة."});
+}
+load();
+</script></body></html>
